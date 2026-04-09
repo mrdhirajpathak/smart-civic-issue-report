@@ -1,20 +1,28 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Smart Civic Issue Reporter
 
-# Run and deploy your AI Studio app
+A web-based civic issue reporting and management system that allows users to report, track, and manage real-world problems like potholes, garbage, and infrastructure issues.
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/32bcd66b-ef53-45c2-b7ae-5086802773ce
+## 🚀 Features
 
-## Run Locally
+- Report civic issues with title, description, and location  
+- View all reported issues in a clean dashboard  
+- Track issue status (Pending, In Progress, Resolved)  
+- Filter issues based on status  
+- User profile with activity tracking  
+- Simple and clean white UI  
+- Responsive design for different devices  
 
-**Prerequisites:**  Node.js
+---
 
+## 🧠 Tech Stack
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- React (TypeScript)  
+- HTML  
+- CSS  
+- Firebase (Firestore & Storage)  
+
+---
+
+## 📂 Project Structure
