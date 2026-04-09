@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "Issue": {
+      "title": "Issue",
+      "description": "A reported civic issue.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the issue."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the issue."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["pothole", "garbage", "water", "infrastructure", "other"],
+          "description": "Category of the issue."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the issue."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "in-progress", "resolved"],
+          "description": "Current status of the issue."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Priority of the issue."
+        },
+        "votes": {
+          "type": "number",
+          "description": "Number of upvotes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional image URL."
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Anonymous UID of the reporter."
+        }
+      },
+      "required": ["title", "description", "category", "location", "status", "priority", "votes", "createdAt", "updatedAt", "authorUid"]
+    },
+    "Vote": {
+      "title": "Vote",
+      "description": "A record of a user voting on an issue.",
+      "type": "object",
+      "properties": {
+        "issueId": {
+          "type": "string",
+          "description": "The ID of the issue."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The anonymous UID of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["issueId", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/issues/{issueId}": {
+      "schema": {
+        "$ref": "#/entities/Issue"
+      },
+      "description": "Collection of reported civic issues."
+    },
+    "/votes/{voteId}": {
+      "schema": {
+        "$ref": "#/entities/Vote"
+      },
+      "description": "Collection of votes to prevent duplicate voting."
+    }
+  }
+}

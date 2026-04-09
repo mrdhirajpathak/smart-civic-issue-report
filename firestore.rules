@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidIssue(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+             data.description is string && data.description.size() > 0 && data.description.size() <= 1000 &&
+             data.category in ['pothole', 'garbage', 'water', 'infrastructure', 'other'] &&
+             data.location is string && data.location.size() > 0 && data.location.size() <= 200 &&
+             data.status in ['pending', 'in-progress', 'resolved'] &&
+             data.priority in ['low', 'medium', 'high'] &&
+             data.votes is number && data.votes >= 0 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.authorUid is string && data.authorUid.size() > 0 && data.authorUid.size() <= 128 &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500));
+    }
+
+    match /issues/{issueId} {
+      allow read: if true; // Publicly readable for the dashboard
+      
+      allow create: if isAuthenticated() && 
+                    hasRequiredFields(['title', 'description', 'category', 'location', 'status', 'priority', 'votes', 'createdAt', 'updatedAt', 'authorUid']) &&
+                    isValidIssue(request.resource.data) &&
+                    request.resource.data.authorUid == request.auth.uid &&
+                    request.resource.data.votes == 0 &&
+                    request.resource.data.status == 'pending';
+
+      allow update: if isAuthenticated() &&
+                    isValidIssue(request.resource.data) &&
+                    request.resource.data.authorUid == resource.data.authorUid &&
+                    request.resource.data.createdAt == resource.data.createdAt &&
+                    (
+                      // Allow author to update certain fields
+                      (request.auth.uid == resource.data.authorUid && request.resource.data.votes == resource.data.votes) ||
+                      // Allow anyone to upvote (handled by vote counter logic)
+                      (
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'updatedAt']) &&
+                        math.abs(request.resource.data.votes - resource.data.votes) == 1
+                      ) ||
+                      // Allow status updates (in a real app this would be admin only, but for this prototype we allow it)
+                      (
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+                      )
+                    );
+
+      allow delete: if isAuthenticated() && resource.data.authorUid == request.auth.uid;
+    }
+
+    match /votes/{voteId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                    hasRequiredFields(['issueId', 'userId', 'createdAt']) &&
+                    request.resource.data.userId == request.auth.uid &&
+                    request.resource.data.issueId is string &&
+                    request.resource.data.createdAt is timestamp &&
+                    voteId == request.auth.uid + '_' + request.resource.data.issueId;
+      allow delete: if isAuthenticated() &&
+                    resource.data.userId == request.auth.uid;
+    }
+  }
+}
